@@ -216,14 +216,21 @@ export const mapEarlyResponse = (
 			case 'Blob':
 				return handleFile(response as File | Blob, set)
 
-			case 'ElysiaCustomStatusResponse':
+			case 'ElysiaCustomStatusResponse': {
 				set.status = (response as ElysiaCustomStatusResponse<200>).code
 
+				const customStatusResponse = (response as ElysiaCustomStatusResponse<200>).response
+				// For status codes with empty body (e.g., 307/308 redirects),
+				// return an empty Response instead of recursively calling with undefined
+				if (customStatusResponse === undefined)
+					return new Response(undefined, set as any)
+
 				return mapEarlyResponse(
-					(response as ElysiaCustomStatusResponse<200>).response,
+					customStatusResponse,
 					set,
 					request
 				)
+			}
 
 			case undefined:
 				if (!response) return
@@ -275,8 +282,12 @@ export const mapEarlyResponse = (
 						response as ElysiaCustomStatusResponse<200>
 					).code
 
+					const customStatusResponse = (response as ElysiaCustomStatusResponse<200>).response
+					if (customStatusResponse === undefined)
+						return new Response(undefined, set as any)
+
 					return mapEarlyResponse(
-						(response as ElysiaCustomStatusResponse<200>).response,
+						customStatusResponse,
 						set,
 						request
 					)
@@ -334,14 +345,21 @@ export const mapEarlyResponse = (
 			case 'Blob':
 				return handleFile(response as File | Blob, set)
 
-			case 'ElysiaCustomStatusResponse':
+			case 'ElysiaCustomStatusResponse': {
 				set.status = (response as ElysiaCustomStatusResponse<200>).code
 
+				const customStatusResponse = (response as ElysiaCustomStatusResponse<200>).response
+				// For status codes with empty body (e.g., 307/308 redirects),
+				// return an empty Response instead of recursively calling with undefined
+				if (customStatusResponse === undefined)
+					return new Response(undefined, { status: set.status } as any)
+
 				return mapEarlyResponse(
-					(response as ElysiaCustomStatusResponse<200>).response,
+					customStatusResponse,
 					set,
 					request
 				)
+			}
 
 			case undefined:
 				if (!response) return new Response('')
@@ -394,8 +412,12 @@ export const mapEarlyResponse = (
 						response as ElysiaCustomStatusResponse<200>
 					).code
 
+					const customStatusResponse = (response as ElysiaCustomStatusResponse<200>).response
+					if (customStatusResponse === undefined)
+						return new Response(undefined, { status: set.status } as any)
+
 					return mapEarlyResponse(
-						(response as ElysiaCustomStatusResponse<200>).response,
+						customStatusResponse,
 						set,
 						request
 					)
